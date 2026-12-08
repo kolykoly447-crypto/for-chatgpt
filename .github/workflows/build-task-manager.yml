@@ -5,11 +5,9 @@ on:
   push:
     branches:
       - main
-      - master
     paths:
-      - "WinTaskManager-source.zip.b64"
+      - "WinTaskManager/**"
       - ".github/workflows/build-task-manager.yml"
-      - "task_manager_repair.py"
 
 permissions:
   contents: read
@@ -27,42 +25,33 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Decode and extract source archive
-        shell: pwsh
-        run: |
-          python -c "import base64, pathlib; pathlib.Path('task-manager-source.zip').write_bytes(base64.b64decode(pathlib.Path('WinTaskManager-source.zip.b64').read_text()))"
-          Expand-Archive -LiteralPath "task-manager-source.zip" -DestinationPath "task-manager-source" -Force
-
-      - name: Repair and validate extracted Python source
-        shell: pwsh
-        run: |
-          python task_manager_repair.py
-          python -m py_compile task-manager-source/WinTaskManager/task_manager.py
-
       - name: Install build dependencies
-        working-directory: task-manager-source/WinTaskManager
+        working-directory: WinTaskManager
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
 
+      - name: Check Python syntax
+        working-directory: WinTaskManager
+        run: python -m py_compile task_manager.py
+
       - name: Build Task Manager.exe
-        working-directory: task-manager-source/WinTaskManager
+        working-directory: WinTaskManager
         run: |
-          python -m PyInstaller --noconfirm --clean --onefile --windowed --name "Task Manager" --icon "task_manager.ico" --hidden-import psutil task_manager.py
+          python -m PyInstaller --noconfirm --clean --onefile --windowed --name "Task Manager" --hidden-import psutil task_manager.py
 
       - name: Verify executable
         shell: pwsh
-        working-directory: task-manager-source/WinTaskManager
         run: |
-          if (!(Test-Path "dist/Task Manager.exe")) {
+          if (!(Test-Path "WinTaskManager/dist/Task Manager.exe")) {
             throw "Task Manager.exe was not created."
           }
-          Get-Item "dist/Task Manager.exe" | Format-List Name, Length, FullName
+          Get-Item "WinTaskManager/dist/Task Manager.exe" | Format-List Name, Length, FullName
 
       - name: Upload Windows executable
         uses: actions/upload-artifact@v4
         with:
           name: Task-Manager-Windows-EXE
-          path: "task-manager-source/WinTaskManager/dist/Task Manager.exe"
+          path: "WinTaskManager/dist/Task Manager.exe"
           if-no-files-found: error
           retention-days: 14
