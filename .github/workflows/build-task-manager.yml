@@ -9,6 +9,7 @@ on:
     paths:
       - "WinTaskManager-source.zip.b64"
       - ".github/workflows/build-task-manager.yml"
+      - "task_manager_repair.py"
 
 permissions:
   contents: read
@@ -35,7 +36,7 @@ jobs:
       - name: Repair and validate extracted Python source
         shell: pwsh
         run: |
-          python -c "from pathlib import Path; p=Path('task-manager-source/WinTaskManager/task_manager.py'); lines=p.read_text(encoding='utf-8').splitlines(); lines[534]='        dialog.grab_set()'; p.write_text(chr(10).join(lines)+chr(10), encoding='utf-8')"
+          python task_manager_repair.py
           python -m py_compile task-manager-source/WinTaskManager/task_manager.py
 
       - name: Install build dependencies
