@@ -13,7 +13,7 @@ from tkinter import ttk, messagebox, filedialog
 
 
 APP_VERSION = "1.0.0"
-OPENAI_LOGIN_URL = "https://chatgpt.com/auth/login"
+OPENAI_HOME_URL = "https://chatgpt.com/"
 OPENAI_CODEX_URL = "https://chatgpt.com/codex"
 CLAUDE_URL = "https://claude.ai/"
 APP_PATTERN = re.compile(r"chatgpt|codex|claude", re.IGNORECASE)
@@ -279,7 +279,7 @@ class AccountManager:
         profile_panel = ttk.Frame(outer, style="Panel.TFrame", padding=12)
         profile_panel.pack(fill="x")
 
-        ttk.Label(profile_panel, text="Browser profile for account sign-in:", style="Panel.TLabel").grid(
+        ttk.Label(profile_panel, text="Browser profile with your ChatGPT session:", style="Panel.TLabel").grid(
             row=0, column=0, sticky="w", padx=(0, 10)
         )
         self.profile_box = ttk.Combobox(
@@ -323,15 +323,16 @@ class AccountManager:
         actions = ttk.Frame(outer)
         actions.pack(fill="x")
         ttk.Button(actions, text="Refresh scan", command=self.refresh).pack(side="left", padx=(0, 6))
-        ttk.Button(actions, text="Open ChatGPT login", command=self.open_chatgpt_login).pack(side="left", padx=6)
+        ttk.Button(actions, text="Open ChatGPT in selected profile", command=self.open_chatgpt_login).pack(side="left", padx=6)
         ttk.Button(actions, text="Launch selected", command=self.launch_selected).pack(side="left", padx=6)
         ttk.Button(actions, text="Launch Codex", command=self.launch_codex).pack(side="left", padx=6)
         ttk.Button(actions, text="Launch Claude Code", command=self.launch_claude).pack(side="left", padx=6)
 
         note = (
-            "Browser profiles are local Chrome/Edge profiles, not a list of account credentials. "
-            "Choose the profile that already has your account signed in. The app never reads "
-            "passwords, cookies, or tokens. Any phone or identity verification remains with the provider."
+            "Choose the Chrome/Edge profile where you are already signed in. The app opens "
+            "ChatGPT in that profile so the browser uses its existing session. It does not "
+            "read account emails, passwords, cookies, or tokens, and cannot verify which "
+            "account is signed in until you view the ChatGPT page yourself."
         )
         ttk.Label(outer, text=note, style="Sub.TLabel", wraplength=950).pack(anchor="w", pady=(12, 8))
         ttk.Label(outer, textvariable=self.status, relief="sunken", anchor="w").pack(fill="x")
@@ -385,7 +386,7 @@ class AccountManager:
             messagebox.showerror("Browser launch failed", str(exc))
 
     def open_chatgpt_login(self) -> None:
-        self.open_url_in_selected_profile(OPENAI_LOGIN_URL)
+        self.open_url_in_selected_profile(OPENAI_HOME_URL)
 
     def selected_app(self) -> AppEntry | None:
         selected = self.tree.selection()
