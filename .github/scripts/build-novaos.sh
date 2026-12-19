@@ -218,7 +218,7 @@ set_xfconf xfce4-desktop /backdrop/screen0/monitor0/workspace0/last-image string
 set_xfconf xfce4-desktop /backdrop/screen0/monitor0/workspace0/image-style int 5
 xfce4-panel --restart >/dev/null 2>&1 || true
 if [ ! -e "$HOME/.config/novaos-welcome-shown" ] && command -v zenity >/dev/null 2>&1; then
-  zenity --info --title="Welcome to NovaOS" --text="Welcome to NovaOS 0.1 (Starlight).\n\nExplore the desktop, open Firefox, or use Install NovaOS to install the system." --width=420 || true
+echo 'Welcome to NovaOS 0.1 (Starlight).' > /etc/motd
   mkdir -p "$HOME/.config"
   touch "$HOME/.config/novaos-welcome-shown"
 fi
@@ -280,9 +280,9 @@ VERSION_CODENAME=starlight
 DEBIAN_CODENAME=trixie
 OSRELEASE
 ln -sf ../usr/lib/os-release /etc/os-release
-printf 'NovaOS 0.1 (Starlight)\\n \\l\\n' > /etc/issue
+echo 'NovaOS 0.1 (Starlight)' > /etc/issue; echo ' \\l' >> /etc/issue
 printf '%s\\n' 'Welcome to NovaOS 0.1 (Starlight).' > /etc/motd
-printf '%s\\n' 'novaos' > /etc/hostname
+echo 'novaos' > /etc/hostname
 chmod 0755 /usr/local/bin/novaos-about /usr/local/bin/novaos-first-login
 chmod 0755 /etc/skel/Desktop/*.desktop
 HOOK
@@ -300,7 +300,7 @@ for candidate in live-image-amd64.hybrid.iso live-image-amd64.iso; do
   if [[ -f "$candidate" ]]; then ISO="$candidate"; break; fi
 done
 if [[ -z "$ISO" ]]; then
-  ISO="$(find "$ROOT_DIR" -maxdepth 2 -type f -name '*.iso' -printf '%p\\n' | sort | head -n 1 || true)"
+  ISO="$(find "$ROOT_DIR" -maxdepth 2 -type f -name '*.iso' -print -quit || true)"
 fi
 if [[ -z "$ISO" || ! -f "$ISO" ]]; then
   echo "Build finished but no ISO was found." >&2
