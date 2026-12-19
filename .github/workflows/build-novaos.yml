@@ -25,8 +25,13 @@ jobs:
           sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/share/powershell /usr/share/swift || true
           df -h /
 
-      - name: Build NovaOS live ISO
-        run: sudo bash .github/scripts/build-novaos.sh
+      - name: Build NovaOS using Debian 13 live-build
+        run: |
+          docker run --rm --privileged \
+            -v "$GITHUB_WORKSPACE:/workspace" \
+            -w /workspace \
+            debian:trixie \
+            bash -lc 'apt-get update && apt-get install -y --no-install-recommends live-build debootstrap xorriso squashfs-tools grub-pc-bin grub-efi-amd64-bin dosfstools mtools rsync ca-certificates gnupg file && bash .github/scripts/build-novaos.sh'
 
       - name: Verify image and checksum
         run: |
