@@ -82,7 +82,7 @@ blueman
 pipewire-audio
 wireplumber
 pavucontrol
-materia-gtk-theme
+arc-theme
 papirus-icon-theme
 fonts-liberation
 fonts-noto-core
@@ -210,10 +210,10 @@ sleep 4
 set_xfconf() {
   xfconf-query -c "$1" -p "$2" --create -t "$3" -s "$4" >/dev/null 2>&1 || true
 }
-set_xfconf xsettings /Net/ThemeName string Materia-dark
+set_xfconf xsettings /Net/ThemeName string Arc-Dark
 set_xfconf xsettings /Net/IconThemeName string Papirus
 set_xfconf xsettings /Gtk/FontName string "Noto Sans 10"
-set_xfconf xfwm4 /general/theme string Materia-dark
+set_xfconf xfwm4 /general/theme string Arc-Dark
 set_xfconf xfce4-desktop /backdrop/screen0/monitor0/workspace0/last-image string /usr/share/backgrounds/novaos/novaos-wallpaper.svg
 set_xfconf xfce4-desktop /backdrop/screen0/monitor0/workspace0/image-style int 5
 xfce4-panel --restart >/dev/null 2>&1 || true
