@@ -5,7 +5,7 @@ on:
     branches:
       - novaos-iso-build
     paths:
-      - "novaos-build/NovaOS-0.1-Build-Kit.zip.b64"
+      - ".github/scripts/build-novaos.sh"
       - ".github/workflows/build-novaos.yml"
   workflow_dispatch:
 
@@ -25,23 +25,16 @@ jobs:
           sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/share/powershell /usr/share/swift || true
           df -h /
 
-      - name: Restore NovaOS source kit
-        run: |
-          base64 --decode novaos-build/NovaOS-0.1-Build-Kit.zip.b64 > NovaOS-0.1-Build-Kit.zip
-          unzip -q NovaOS-0.1-Build-Kit.zip
-          test -f NovaOS/build.sh
+      - name: Build NovaOS live ISO
+        run: sudo bash .github/scripts/build-novaos.sh
 
-      - name: Build bootable ISO
-        run: |
-          cd NovaOS
-          sudo bash ./build.sh
-
-      - name: Verify ISO and checksum
+      - name: Verify image and checksum
         run: |
           test -s NovaOS/dist/NovaOS-0.1-amd64.iso
           cd NovaOS/dist
           sha256sum -c NovaOS-0.1-amd64.iso.sha256
           file NovaOS-0.1-amd64.iso
+          xorriso -indev NovaOS-0.1-amd64.iso -report_el_torito as_mkisofs
 
       - name: Upload ISO artifact
         uses: actions/upload-artifact@v4
