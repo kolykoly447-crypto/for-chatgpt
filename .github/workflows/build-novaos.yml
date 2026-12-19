@@ -1,0 +1,54 @@
+name: Build NovaOS ISO
+
+on:
+  push:
+    branches:
+      - novaos-iso-build
+    paths:
+      - "novaos-build/NovaOS-0.1-Build-Kit.zip.b64"
+      - ".github/workflows/build-novaos.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Free runner disk space
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/share/powershell /usr/share/swift || true
+          df -h /
+
+      - name: Restore NovaOS source kit
+        run: |
+          base64 --decode novaos-build/NovaOS-0.1-Build-Kit.zip.b64 > NovaOS-0.1-Build-Kit.zip
+          unzip -q NovaOS-0.1-Build-Kit.zip
+          test -f NovaOS/build.sh
+
+      - name: Build bootable ISO
+        run: |
+          cd NovaOS
+          sudo bash ./build.sh
+
+      - name: Verify ISO and checksum
+        run: |
+          test -s NovaOS/dist/NovaOS-0.1-amd64.iso
+          cd NovaOS/dist
+          sha256sum -c NovaOS-0.1-amd64.iso.sha256
+          file NovaOS-0.1-amd64.iso
+
+      - name: Upload ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NovaOS-0.1-amd64-ISO
+          path: |
+            NovaOS/dist/NovaOS-0.1-amd64.iso
+            NovaOS/dist/NovaOS-0.1-amd64.iso.sha256
+          compression-level: 0
+          retention-days: 7
