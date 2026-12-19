@@ -20,10 +20,8 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Free runner disk space
-        run: |
-          sudo rm -rf /usr/local/lib/android /usr/share/dotnet || true
-          df -h /
+      - name: Inspect runner disk space
+        run: df -h /
 
       - name: Build NovaOS using Debian 13 live-build
         run: |
