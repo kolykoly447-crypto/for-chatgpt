@@ -1,0 +1,43 @@
+name: Build Roblox Region Diagnostics (Windows)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "RobloxRegionDiagnostics.cpp"
+      - ".github/workflows/build-roblox-region-diagnostics.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    name: Compile Windows x64 executable
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Configure MSVC x64
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Compile executable
+        shell: cmd
+        run: >-
+          cl /nologo /EHsc /std:c++17 /W4
+          /D_WIN32_WINNT=0x0601 /DWINVER=0x0601
+          RobloxRegionDiagnostics.cpp
+          /Fe:RobloxRegionDiagnostics.exe
+          /link winhttp.lib
+
+      - name: Publish executable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: RobloxRegionDiagnostics-Windows-x64
+          path: RobloxRegionDiagnostics.exe
+          if-no-files-found: error
+          retention-days: 30
